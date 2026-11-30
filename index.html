@@ -6,7 +6,7 @@
 <title>تحدّي سبيستون 📺</title>
 <style>
   :root{
-    --bg:#03001a; --panel:#0d0829; --panel2:#1a1050; --line:#2a1f66; --text:#f3eeff; --dim:#a79ad6;
+    --bg:#03001a; --panel:#0d0829; --panel2:#1a1050; --line:#2a1f66; --text:#ffffff; --dim:#e2dbff;
     --accent:#ff8a3d; --pink:#c77dd9; --ok:#3ddc97; --bad:#ff6b81;
     --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
   }
@@ -20,13 +20,14 @@
   .tag{font-family:var(--mono);color:var(--dim);font-size:13px;direction:ltr;text-align:left;margin-bottom:10px}
   .tag b{color:var(--pink);font-weight:400}
   h1{font-size:26px;margin:0 0 6px;line-height:1.4}
-  .sub{color:var(--dim);margin:0 0 26px}
-  .q{background:#0d0829ee;border:1px solid var(--line);border-radius:12px;padding:16px 16px 10px;margin-bottom:14px;transition:border-color .2s}
+  .sub{color:#fff3e0;margin:0 0 26px;font-size:17px;text-shadow:0 1px 6px #000c}
+  h1{color:#fff;text-shadow:0 2px 10px #000}
+  .q{background:#0d0829f7;color:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 16px 10px;margin-bottom:14px;transition:border-color .2s}
   .q.missing{border-color:var(--bad)}
-  .q h2{font-size:16px;margin:0 0 10px;font-weight:600}
+  .q h2{font-size:17px;margin:0 0 10px;font-weight:700;color:#fff}
   .q h2 .n{font-family:var(--mono);color:var(--accent);margin-inline-start:8px;direction:ltr;display:inline-block}
   label{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:8px;border:1px solid var(--line);
-    border-radius:8px;cursor:pointer;transition:.15s}
+    border-radius:8px;cursor:pointer;transition:.15s;color:#f5f0ff;font-size:16px;background:#ffffff08}
   label:hover{border-color:var(--pink)}
   input[type=radio]{accent-color:var(--accent);width:17px;height:17px;margin:0}
   label:has(input:checked){border-color:var(--accent);background:var(--panel2)}
@@ -39,7 +40,15 @@
   #result .score{font-family:var(--mono);font-size:44px;color:var(--accent);direction:ltr;text-align:center;margin:0}
   #result .msg{font-size:20px;text-align:center;margin:6px 0 14px}
   #result .thanks{color:var(--dim);text-align:center;margin:0}
-  .err{color:var(--bad);display:none;margin:8px 0 0;font-size:14px}
+  .q.done label.right{border-color:var(--ok);background:#3ddc9726;color:#fff}
+  .q.done label.wrong{border-color:var(--bad);background:#ff6b8126;color:#fff}
+  label.right::after{content:"✓ الإجابة الصحيحة";margin-inline-start:auto;color:var(--ok);font-size:13px;font-weight:700}
+  label.wrong::after{content:"✗ إجابتك";margin-inline-start:auto;color:var(--bad);font-size:13px;font-weight:700}
+  .q.done label{cursor:default}
+  .q .pts{float:left;font-family:var(--mono);font-size:13px;color:var(--dim);direction:ltr}
+  .q.ok .pts{color:var(--ok)} .q.no .pts{color:var(--bad)}
+  #result .thanks{color:var(--dim)}
+  .err{color:#ff9aa9;display:none;margin:8px 0 0;font-size:15px;font-weight:700}
 
   body{position:relative;background:#03001a;background-image:linear-gradient(115deg,transparent 0 18%,#1a0d4a55 28%,transparent 40%),linear-gradient(115deg,transparent 45%,#0f1a5a44 58%,transparent 70%),linear-gradient(115deg,transparent 72%,#2a105a40 84%,transparent 95%);background-attachment:fixed}
   #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -84,26 +93,26 @@
 <script>
 // الإجابة الصحيحة = رقم الخيار (يبدأ من 0)
 const QUESTIONS = [
-  { q: "إذا سمعت صوت رشا رزق يغنّي «نهر الصفا، لحنٌ غفا»، أي شارة بدأت؟",
-    o: ["لحن الحياة","دروبي مع دو ري مي","الحديقة السرية"], a: 2 },
-  { q: "أي كوكب كان يوصف بأنه «كوكب التحدي و القوة»؟",
-    o: ["رياضة","اكشن","مغامرات"], a: 1 },
-  { q: "لما أخذ كونان العقار اللي أعطته إياه العصابة، وش صار له؟",
-    o: ["فقد ذاكرته","تقلص جسمه","اختفى صوته"], a: 1 },
-  { q: "إذا سمعت «كلماتها باتت نجواي»، أي شارة بتكمّل تغنّي؟",
-    o: ["أنا و أخي","سالي","عهد الاصدقاء"], a: 0 },
-  { q: "في «عهد الأصدقاء»، مين الصديق اللي تعرّف عليه روميو في طريقه إلى ميلانو؟",
-    o: ["دانتي","ألفريدو","مايكل"], a: 1 },
-  { q: "في «ماوكلي»، مين ربّى ماوكلي وهو صغير؟",
-    o: ["عائلة دببة","عائلة ذئاب","عائلة نمور"], a: 1 },
-  { q: "غون بطل «القنّاص»، بدأ رحلته عشان يلقى مين؟",
-    o: ["ابوه","اخوه","صديقه"], a: 0 },
   { q: "في «أنا وأخي»، وش اسم الأخ الصغير؟",
     o: ["وسيم","وسام","سامي"], a: 1 },
-  { q: "لو بترسم همتارو من الذاكرة، أي لونين تحتاج لفروه؟",
-    o: ["أبيض وبني غامق","أبيض وبرتقالي","ابيض و اصفر"], a: 1 },
+  { q: "في «عهد الأصدقاء»، مين الصديق اللي تعرّف عليه روميو في طريقه إلى ميلانو؟",
+    o: ["دانتي","ألفريدو","مايكل"], a: 1 },
+  { q: "غون بطل «القنّاص»، بدأ رحلته عشان يلقى مين؟",
+    o: ["ابوه","اخوه","صديقه"], a: 0 },
+  { q: "إذا سمعت «كلماتها باتت نجواي»، أي شارة بتكمّل تغنّي؟",
+    o: ["أنا و أخي","سالي","عهد الاصدقاء"], a: 0 },
+  { q: "في «ماوكلي»، مين ربّى ماوكلي وهو صغير؟",
+    o: ["عائلة دببة","عائلة ذئاب","عائلة نمور"], a: 1 },
+  { q: "أي كوكب كان يوصف بأنه «كوكب التحدي و القوة»؟",
+    o: ["رياضة","اكشن","مغامرات"], a: 1 },
   { q: "كمّل العبارة اللي كبرنا عليها: «سبيستون، قناة شباب…»",
     o: ["الغد","المستقبل","الفضاء"], a: 1 },
+  { q: "إذا سمعت صوت رشا رزق يغنّي «نهر الصفا، لحنٌ غفا»، أي شارة بدأت؟",
+    o: ["لحن الحياة","دروبي مع دو ري مي","الحديقة السرية"], a: 2 },
+  { q: "لو بترسم همتارو من الذاكرة، أي لونين تحتاج لفروه؟",
+    o: ["أبيض وبني غامق","أبيض وبرتقالي","ابيض و اصفر"], a: 1 },
+  { q: "لما أخذ كونان العقار اللي أعطته إياه العصابة، وش صار له؟",
+    o: ["فقد ذاكرته","تقلص جسمه","اختفى صوته"], a: 1 },
 ];
 
 const toAr = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
@@ -112,7 +121,7 @@ const form = document.getElementById("quiz");
 QUESTIONS.forEach((item, i) => {
   const box = document.createElement("div");
   box.className = "q"; box.id = "q" + i;
-  box.innerHTML = `<h2><span class="n">${String(i+1).padStart(2,"0")}</span>${item.q}</h2>` +
+  box.innerHTML = `<span class="pts">١ نقطة</span><h2><span class="n">${String(i+1).padStart(2,"0")}</span>${item.q}</h2>` +
     item.o.map((t, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${t}</label>`).join("");
   form.appendChild(box);
 });
@@ -133,6 +142,18 @@ document.getElementById("submit").onclick = () => {
     if (!picked && firstMissing === null) firstMissing = box;
     if (picked && +picked.value === item.a) score++;
   });
+  if (!firstMissing) QUESTIONS.forEach((item, i) => {
+    const box = document.getElementById("q" + i);
+    const picked = +form.querySelector(`input[name=q${i}]:checked`).value;
+    const ok = picked === item.a;
+    box.classList.add("done", ok ? "ok" : "no");
+    box.querySelector(".pts").textContent = (ok ? "١" : "٠") + "/١";
+    box.querySelectorAll("input").forEach((inp, j) => {
+      inp.disabled = true;
+      if (j === item.a) inp.parentElement.classList.add("right");
+      else if (j === picked) inp.parentElement.classList.add("wrong");
+    });
+  });
   const err = document.getElementById("err");
   if (firstMissing) {
     err.style.display = "block";
@@ -149,6 +170,9 @@ document.getElementById("submit").onclick = () => {
 
 document.getElementById("retry").onclick = () => {
   form.reset();
+  form.querySelectorAll(".q").forEach(b => { b.classList.remove("done","ok","no","missing"); b.querySelector(".pts").textContent = "١ نقطة"; });
+  form.querySelectorAll("label").forEach(l => l.classList.remove("right","wrong"));
+  form.querySelectorAll("input").forEach(inp => inp.disabled = false);
   document.getElementById("result").style.display = "none";
   window.scrollTo({top:0, behavior:"smooth"});
 };
