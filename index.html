@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحدّي سبيستون 📺</title>
+<style>
+  :root{
+    --bg:#03001a; --panel:#0d0829; --panel2:#1a1050; --line:#2a1f66; --text:#f3eeff; --dim:#a79ad6;
+    --accent:#ff8a3d; --pink:#c77dd9; --ok:#3ddc97; --bad:#ff6b81;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;line-height:1.7;overflow-x:hidden}
+  .planet{position:fixed;z-index:0;pointer-events:none;width:clamp(90px,16vw,190px);opacity:.9}
+  .planet.a{top:0;left:0} .planet.b{bottom:0;left:0} .planet.c{bottom:0;right:0}
+  main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:20px 16px 70px}
+  .hero{width:100%;display:block;border-radius:14px;margin-bottom:22px;box-shadow:0 0 50px #5b3bd033}
+  .tag{font-family:var(--mono);color:var(--dim);font-size:13px;direction:ltr;text-align:left;margin-bottom:10px}
+  .tag b{color:var(--pink);font-weight:400}
+  h1{font-size:26px;margin:0 0 6px;line-height:1.4}
+  .sub{color:var(--dim);margin:0 0 26px}
+  .q{background:#0d0829ee;border:1px solid var(--line);border-radius:12px;padding:16px 16px 10px;margin-bottom:14px;transition:border-color .2s}
+  .q.missing{border-color:var(--bad)}
+  .q h2{font-size:16px;margin:0 0 10px;font-weight:600}
+  .q h2 .n{font-family:var(--mono);color:var(--accent);margin-inline-start:8px;direction:ltr;display:inline-block}
+  label{display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:8px;border:1px solid var(--line);
+    border-radius:8px;cursor:pointer;transition:.15s}
+  label:hover{border-color:var(--pink)}
+  input[type=radio]{accent-color:var(--accent);width:17px;height:17px;margin:0}
+  label:has(input:checked){border-color:var(--accent);background:var(--panel2)}
+  button{font-family:var(--mono);font-size:16px;background:var(--accent);color:#2a0f00;border:0;border-radius:8px;
+    padding:12px 22px;cursor:pointer;font-weight:700;margin-top:8px}
+  button:hover{filter:brightness(1.1)}
+  button.ghost{background:transparent;color:var(--pink);border:1px solid var(--pink)}
+  #result{display:none;margin-top:22px;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:22px;
+    box-shadow:0 0 40px #ff8a3d22}
+  #result .score{font-family:var(--mono);font-size:44px;color:var(--accent);direction:ltr;text-align:center;margin:0}
+  #result .msg{font-size:20px;text-align:center;margin:6px 0 14px}
+  #result .thanks{color:var(--dim);text-align:center;margin:0}
+  .err{color:var(--bad);display:none;margin:8px 0 0;font-size:14px}
+
+  body{position:relative;background:#03001a;background-image:linear-gradient(115deg,transparent 0 18%,#1a0d4a55 28%,transparent 40%),linear-gradient(115deg,transparent 45%,#0f1a5a44 58%,transparent 70%),linear-gradient(115deg,transparent 72%,#2a105a40 84%,transparent 95%);background-attachment:fixed}
+  #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .space{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+  .pl{position:absolute;border-radius:50%;box-shadow:0 0 22px #5b3bd022, inset -22px -16px 38px #000c;filter:brightness(.82) saturate(1.05);
+    animation:spin linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.pl{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="space">
+  <img class="pl" src="planet-orange.png" alt="" style="top:8%;left:-70px;width:220px;height:220px;animation-duration:60s;animation-direction:normal">
+  <img class="pl" src="planet-violet.png" alt="" style="top:20%;right:-50px;width:160px;height:160px;animation-duration:45s;animation-direction:reverse">
+  <img class="pl" src="planet-stripe.png" alt="" style="top:33%;left:-35px;width:110px;height:110px;animation-duration:30s;animation-direction:normal">
+  <img class="pl" src="planet-pink.png" alt="" style="top:46%;right:-60px;width:200px;height:200px;animation-duration:70s;animation-direction:reverse">
+  <img class="pl" src="planet-stripe.png" alt="" style="top:58%;left:-45px;width:130px;height:130px;animation-duration:38s;animation-direction:normal">
+  <img class="pl" src="planet-orange.png" alt="" style="top:70%;right:-40px;width:120px;height:120px;animation-duration:50s;animation-direction:reverse">
+  <img class="pl" src="planet-violet.png" alt="" style="top:82%;left:-60px;width:190px;height:190px;animation-duration:65s;animation-direction:normal">
+  <img class="pl" src="planet-pink.png" alt="" style="top:93%;right:-30px;width:110px;height:110px;animation-duration:35s;animation-direction:reverse">
+</div>
+<main>
+  <img class="hero" src="hero.jpg" alt="جيل الألفينات">
+  <div class="tag"><b>const</b> quiz = "spacetoon";</div>
+  <h1>كم من ١٠ أنت من جيل الألفينات؟ 📺</h1>
+  <p class="sub">لو قلنا «سنعود بعد قليل» وتخيّلت شعار سبيستون يدور، فهذا تحدّيك 🪐<br>جاوب على ١٠ أسئلة عن كراتين طفولتنا واكتشف درجتك!</p>
+
+  <form id="quiz" novalidate></form>
+
+  <p class="err" id="err">جاوب على كل الأسئلة أول 🙏</p>
+  <button id="submit" type="button">عرض النتيجة</button>
+
+  <section id="result">
+    <p class="score" id="score"></p>
+    <p class="msg" id="msg"></p>
+    <p class="thanks">شكرًا إنك رجعت معنا لأيام سبيستون 🤍</p>
+    <p style="text-align:center;margin:16px 0 0"><button class="ghost" id="retry" type="button">إعادة المحاولة</button></p>
+  </section>
+</main>
+
+<script>
+// الإجابة الصحيحة = رقم الخيار (يبدأ من 0)
+const QUESTIONS = [
+  { q: "إذا سمعت صوت رشا رزق يغنّي «نهر الصفا، لحنٌ غفا»، أي شارة بدأت؟",
+    o: ["لحن الحياة","دروبي مع دو ري مي","الحديقة السرية"], a: 2 },
+  { q: "أي كوكب كان يوصف بأنه «كوكب التحدي و القوة»؟",
+    o: ["رياضة","اكشن","مغامرات"], a: 1 },
+  { q: "لما أخذ كونان العقار اللي أعطته إياه العصابة، وش صار له؟",
+    o: ["فقد ذاكرته","تقلص جسمه","اختفى صوته"], a: 1 },
+  { q: "إذا سمعت «كلماتها باتت نجواي»، أي شارة بتكمّل تغنّي؟",
+    o: ["أنا و أخي","سالي","عهد الاصدقاء"], a: 0 },
+  { q: "في «عهد الأصدقاء»، مين الصديق اللي تعرّف عليه روميو في طريقه إلى ميلانو؟",
+    o: ["دانتي","ألفريدو","مايكل"], a: 1 },
+  { q: "في «ماوكلي»، مين ربّى ماوكلي وهو صغير؟",
+    o: ["عائلة دببة","عائلة ذئاب","عائلة نمور"], a: 1 },
+  { q: "غون بطل «القنّاص»، بدأ رحلته عشان يلقى مين؟",
+    o: ["ابوه","اخوه","صديقه"], a: 0 },
+  { q: "في «أنا وأخي»، وش اسم الأخ الصغير؟",
+    o: ["وسيم","وسام","سامي"], a: 1 },
+  { q: "لو بترسم همتارو من الذاكرة، أي لونين تحتاج لفروه؟",
+    o: ["أبيض وبني غامق","أبيض وبرتقالي","ابيض و اصفر"], a: 1 },
+  { q: "كمّل العبارة اللي كبرنا عليها: «سبيستون، قناة شباب…»",
+    o: ["الغد","المستقبل","الفضاء"], a: 1 },
+];
+
+const toAr = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const form = document.getElementById("quiz");
+
+QUESTIONS.forEach((item, i) => {
+  const box = document.createElement("div");
+  box.className = "q"; box.id = "q" + i;
+  box.innerHTML = `<h2><span class="n">${String(i+1).padStart(2,"0")}</span>${item.q}</h2>` +
+    item.o.map((t, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${t}</label>`).join("");
+  form.appendChild(box);
+});
+
+function message(s){
+  if (s === 10) return "🚀 ١٠/١٠: رسميًا من شباب المستقبل!";
+  if (s >= 7)  return "🌟 ٧–٩: حتى الفواصل حافظها!";
+  if (s >= 4)  return "🎶 ٤–٦: ترجع لك الذكريات من أول لحن";
+  return "📺 ٠–٣: راجع طفولتك 😂";
+}
+
+document.getElementById("submit").onclick = () => {
+  let score = 0, firstMissing = null;
+  QUESTIONS.forEach((item, i) => {
+    const box = document.getElementById("q" + i);
+    const picked = form.querySelector(`input[name=q${i}]:checked`);
+    box.classList.toggle("missing", !picked);
+    if (!picked && firstMissing === null) firstMissing = box;
+    if (picked && +picked.value === item.a) score++;
+  });
+  const err = document.getElementById("err");
+  if (firstMissing) {
+    err.style.display = "block";
+    firstMissing.scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  err.style.display = "none";
+  document.getElementById("score").textContent = toAr(score) + " / ١٠";
+  document.getElementById("msg").textContent = message(score);
+  const r = document.getElementById("result");
+  r.style.display = "block";
+  r.scrollIntoView({behavior:"smooth", block:"center"});
+};
+
+document.getElementById("retry").onclick = () => {
+  form.reset();
+  document.getElementById("result").style.display = "none";
+  window.scrollTo({top:0, behavior:"smooth"});
+};
+
+// نجوم متحركة
+(function(){
+  const c=document.getElementById("stars"), x=c.getContext("2d");
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W,H,stars=[];
+  function size(){ const d=devicePixelRatio||1; W=innerWidth; H=innerHeight; c.width=W*d; c.height=H*d; x.setTransform(d,0,0,d,0,0);
+    const n=Math.round(W*H/5500); stars=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,
+      r:Math.random()*1.4+.3, v:Math.random()*.18+.04, t:Math.random()*6.28, s:Math.random()*.03+.008,
+      spark:Math.random()<.07})); }
+  function draw(){
+    x.clearRect(0,0,W,H);
+    for(const a of stars){
+      a.t+=a.s; if(!still){ a.y+=a.v; a.x-=a.v*.4; if(a.y>H+5){a.y=-5;a.x=Math.random()*W} if(a.x<-5)a.x=W+5; }
+      const al=.35+.65*Math.abs(Math.sin(a.t));
+      x.globalAlpha=al; x.fillStyle="#fff";
+      if(a.spark){ const L=a.r*4.5; x.beginPath(); x.moveTo(a.x,a.y-L); x.quadraticCurveTo(a.x,a.y,a.x+L,a.y); x.quadraticCurveTo(a.x,a.y,a.x,a.y+L); x.quadraticCurveTo(a.x,a.y,a.x-L,a.y); x.quadraticCurveTo(a.x,a.y,a.x,a.y-L); x.fill(); }
+      else { x.beginPath(); x.arc(a.x,a.y,a.r,0,6.283); x.fill(); }
+    }
+    if(!still) requestAnimationFrame(draw);
+  }
+  size(); draw(); addEventListener("resize",()=>{size(); if(still)draw();});
+})();
+</script>
+</body>
+</html>
